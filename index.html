@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Tributário | IBPT + NCM + CEST</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  background: #111;
+}
+
+.container {
+  width: 90%;
+  margin: auto;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+input {
+  padding: 10px;
+  margin: 10px 5px;
+  border-radius: 5px;
+  border: none;
+  width: 200px;
+}
+
+button {
+  padding: 10px 20px;
+  border: none;
+  background: #00c9a7;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00a58c;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background: #00c9a7;
+}
+
+tr:nth-child(even) {
+  background: rgba(255,255,255,0.05);
+}
+
+#resultado {
+  margin-top: 15px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💼 Sistema Tributário</h1>
+  <p>Consulta de NCM, CEST e IBPT</p>
+</header>
+
+<section class="container">
+
+  <div class="card">
+    <h2>🔍 Buscar NCM</h2>
+    <input type="text" id="buscaNCM" placeholder="Digite o NCM...">
+  </div>
+
+  <div class="card">
+    <h2>📊 Tabela de Produtos</h2>
+    <table id="tabela">
+      <thead>
+        <tr>
+          <th>NCM</th>
+          <th>Descrição</th>
+          <th>CEST</th>
+          <th>Federal</th>
+          <th>Estadual</th>
+          <th>Municipal</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>💰 Calcular Preço</h2>
+
+    <input type="text" id="ncmInput" placeholder="Digite o NCM">
+    <input type="number" id="custo" placeholder="Custo (R$)">
+    <input type="number" id="margem" placeholder="Margem (%)">
+
+    <button onclick="calcular()">Calcular</button>
+
+    <div id="resultado"></div>
+  </div>
+
+</section>
+
+<script>
+const tabelaProdutos = {
+  "16010000": {descricao: "Embutidos (Salsicha, Linguiça)", cest: "17.047.00", federal: 8, estadual: 12, municipal: 2},
+  "16025000": {descricao: "Carne bovina industrializada", cest: "17.048.00", federal: 7.5, estadual: 12, municipal: 2},
+  "22021000": {descricao: "Refrigerantes", cest: "03.007.00", federal: 10, estadual: 18, municipal: 2},
+  "22030000": {descricao: "Cervejas", cest: "03.008.00", federal: 11, estadual: 18, municipal: 2},
+  "19059090": {descricao: "Pães industrializados", cest: "17.062.00", federal: 5, estadual: 12, municipal: 2},
+  "21069090": {descricao: "Molhos e temperos", cest: "17.031.00", federal: 6.5, estadual: 12, municipal: 2},
+  "04051000": {descricao: "Manteiga", cest: "17.011.00", federal: 6, estadual: 12, municipal: 2},
+  "04022110": {descricao: "Leite em pó", cest: "17.012.00", federal: 7, estadual: 12, municipal: 2},
+  "10063021": {descricao: "Arroz", cest: "17.004.00", federal: 4, estadual: 12, municipal: 2},
+  "17019900": {descricao: "Açúcar", cest: "17.005.00", federal: 5.5, estadual: 12, municipal: 2}
+};
+
+const tbody = document.querySelector("#tabela tbody");
+
+function carregarTabela() {
+  tbody.innerHTML = "";
+
+  for (let ncm in tabelaProdutos) {
+    const p = tabelaProdutos[ncm];
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${ncm}</td>
+        <td>${p.descricao}</td>
+        <td>${p.cest}</td>
+        <td>${p.federal}%</td>
+        <td>${p.estadual}%</td>
+        <td>${p.municipal}%</td>
+      </tr>
+    `;
+  }
+}
+
+carregarTabela();
+
+// busca
+document.getElementById("buscaNCM").addEventListener("keyup", function() {
+  const valor = this.value.toLowerCase();
+  const linhas = document.querySelectorAll("tbody tr");
+
+  linhas.forEach(linha => {
+    linha.style.display = linha.innerText.toLowerCase().includes(valor) ? "" : "none";
+  });
+});
+
+// cálculo
+function calcular() {
+  const ncm = document.getElementById("ncmInput").value;
+  const custo = parseFloat(document.getElementById("custo").value);
+  const margem = parseFloat(document.getElementById("margem").value);
+
+  if (!tabelaProdutos[ncm]) {
+    alert("NCM não encontrado");
+    return;
+  }
+
+  const p = tabelaProdutos[ncm];
+
+  const carga = p.federal + p.estadual + p.municipal;
+  const imposto = custo * (carga / 100);
+  const lucro = custo * (margem / 100);
+  const preco = custo + imposto + lucro;
+
+  document.getElementById("resultado").innerHTML = `
+    Carga Tributária: ${carga}% <br>
+    Impostos: R$ ${imposto.toFixed(2)} <br>
+    Lucro: R$ ${lucro.toFixed(2)} <br>
+    <strong>Preço Final: R$ ${preco.toFixed(2)}</strong>
+  `;
+}
+</script>
+
+</body>
+</html>
